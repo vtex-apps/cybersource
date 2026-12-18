@@ -99,7 +99,7 @@ namespace Cybersource.Services
                     sb.AppendLine($"{headerName} : {headerContent}");
                 }
 
-                _context.Vtex.Logger.Debug("SendRequest", null, $"{request.RequestUri}\n{sb}\n{jsonSerializedData}\n\n[{response.StatusCode}]\n{responseContent}");
+                _context.Vtex.Logger.Debug("SendRequest", null, $"{request.RequestUri}\n{sb}\n{LogMasking.Mask(jsonSerializedData)}\n\n[{response.StatusCode}]\n{LogMasking.Mask(responseContent)}");
             }
             catch (Exception ex)
             {
@@ -276,7 +276,7 @@ namespace Cybersource.Services
                     sb2.AppendLine($"{headerName} : {headerContent}");
                 }
 
-                _context.Vtex.Logger.Debug("SendRequest", "Proxy", $"{request.RequestUri}\n{sb}\n{jsonSerializedData}\n\n[{response.StatusCode}]\n{responseContent}\n{sb2}");
+                _context.Vtex.Logger.Debug("SendRequest", "Proxy", $"{request.RequestUri}\n{sb}\n{LogMasking.Mask(jsonSerializedData)}\n\n[{response.StatusCode}]\n{LogMasking.Mask(responseContent)}\n{sb2}");
             }
             catch (Exception ex)
             {
@@ -486,7 +486,7 @@ namespace Cybersource.Services
                     }
                     else
                     {
-                        _context.Vtex.Logger.Error("ProcessPayment", null, $"[{response.StatusCode}] {response.Message}", null, new[] { ("Request", JsonConvert.SerializeObject(payments)) });
+                        _context.Vtex.Logger.Error("ProcessPayment", null, $"[{response.StatusCode}] {response.Message}", null, new[] { ("Request", LogMasking.Mask(JsonConvert.SerializeObject(payments))) });
                         paymentsResponse = new PaymentsResponse
                         {
                             Status = "ERROR",
@@ -507,7 +507,7 @@ namespace Cybersource.Services
                 { 
                     ( "proxyUrl", proxyUrl ),
                     ( "proxyTokensUrl", proxyTokensUrl ),
-                    ( "payments", JsonConvert.SerializeObject(payments) )
+                    ( "payments", LogMasking.Mask(JsonConvert.SerializeObject(payments)) )
                 });
             }
 
@@ -535,7 +535,7 @@ namespace Cybersource.Services
                 new[] 
                 { 
                     ( "paymentId", paymentId ),
-                    ( "payments", JsonConvert.SerializeObject(payments) )
+                    ( "payments", LogMasking.Mask(JsonConvert.SerializeObject(payments)) )
                 });
             }
 
@@ -562,7 +562,7 @@ namespace Cybersource.Services
                 "Error: ", ex, 
                 new[] 
                 { 
-                    ( "payments", JsonConvert.SerializeObject(payments) ),
+                    ( "payments", LogMasking.Mask(JsonConvert.SerializeObject(payments)) ),
                     ( "paymentId", paymentId )
                 });
             }
@@ -591,7 +591,7 @@ namespace Cybersource.Services
                 "Error: ", ex, 
                 new[] 
                 { 
-                    ( "payments", JsonConvert.SerializeObject(payments) ),
+                    ( "payments", LogMasking.Mask(JsonConvert.SerializeObject(payments)) ),
                     ( "paymentId", paymentId )
                 });
             }
@@ -621,7 +621,7 @@ namespace Cybersource.Services
                 new[] 
                 { 
                     ( "captureId", captureId ),
-                    ( "payments", JsonConvert.SerializeObject(payments) )
+                    ( "payments", LogMasking.Mask(JsonConvert.SerializeObject(payments)) )
                 });
             }
 
@@ -648,7 +648,7 @@ namespace Cybersource.Services
                 "Error: ", ex, 
                 new[] 
                 { 
-                    ( "payments", JsonConvert.SerializeObject(payments) )
+                    ( "payments", LogMasking.Mask(JsonConvert.SerializeObject(payments)) )
                 });
             }
 
@@ -677,7 +677,7 @@ namespace Cybersource.Services
                 "Error: ", ex, 
                 new[] 
                 { 
-                    ( "payments", JsonConvert.SerializeObject(payments) )
+                    ( "payments", LogMasking.Mask(JsonConvert.SerializeObject(payments)) )
                 });
             }
 
@@ -686,12 +686,23 @@ namespace Cybersource.Services
         #endregion
 
         #region Payer Authentication
+        /// <summary>
+        /// Payer authentication goes through the Secure Proxy when VTEX sends one (card data), and straight to Cybersource
+        /// when it doesn't (a saved card token holds no card data)
+        /// </summary>
+        private Task<SendResponse> SendPayerAuthRequest(string endpoint, string json, string proxyUrl, string proxyTokensUrl, MerchantSettings merchantSettings)
+        {
+            return string.IsNullOrEmpty(proxyUrl)
+                ? this.SendRequest(HttpMethod.Post, endpoint, json, merchantSettings)
+                : this.SendProxyRequest(HttpMethod.Post, endpoint, json, proxyUrl, proxyTokensUrl, merchantSettings);
+        }
+
         public async Task<PaymentsResponse> SetupPayerAuth(Payments payments, string proxyUrl, string proxyTokensUrl, MerchantSettings merchantSettings)
         {
             PaymentsResponse paymentsResponse = null;
             string json = JsonConvert.SerializeObject(payments);
             string endpoint = $"{CybersourceConstants.RISK}authentication-setups";
-            SendResponse response = await this.SendProxyRequest(HttpMethod.Post, endpoint, json, proxyUrl, proxyTokensUrl, merchantSettings);
+            SendResponse response = await this.SendPayerAuthRequest(endpoint, json, proxyUrl, proxyTokensUrl, merchantSettings);
             if (response.Success)
             {
                 paymentsResponse = JsonConvert.DeserializeObject<PaymentsResponse>(response.Message);
@@ -705,7 +716,7 @@ namespace Cybersource.Services
             PaymentsResponse paymentsResponse = null;
             string json = JsonConvert.SerializeObject(payments);
             string endpoint = $"{CybersourceConstants.RISK}authentications";
-            SendResponse response = await this.SendProxyRequest(HttpMethod.Post, endpoint, json, proxyUrl, proxyTokensUrl, merchantSettings);
+            SendResponse response = await this.SendPayerAuthRequest(endpoint, json, proxyUrl, proxyTokensUrl, merchantSettings);
             if (response.Success)
             {
                 paymentsResponse = JsonConvert.DeserializeObject<PaymentsResponse>(response.Message);
@@ -719,7 +730,7 @@ namespace Cybersource.Services
             PaymentsResponse paymentsResponse = null;
             string json = JsonConvert.SerializeObject(payments);
             string endpoint = $"{CybersourceConstants.RISK}authentication-results";
-            SendResponse response = await this.SendProxyRequest(HttpMethod.Post, endpoint, json, proxyUrl, proxyTokensUrl, merchantSettings);
+            SendResponse response = await this.SendPayerAuthRequest(endpoint, json, proxyUrl, proxyTokensUrl, merchantSettings);
             if (response.Success)
             {
                 paymentsResponse = JsonConvert.DeserializeObject<PaymentsResponse>(response.Message);
@@ -750,7 +761,7 @@ namespace Cybersource.Services
                 "Error: ", ex, 
                 new[] 
                 { 
-                    ( "payments", JsonConvert.SerializeObject(payments) )
+                    ( "payments", LogMasking.Mask(JsonConvert.SerializeObject(payments)) )
                 });
             }
 

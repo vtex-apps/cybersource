@@ -56,6 +56,12 @@ namespace Cybersource.Models
 
         [JsonProperty("useOrderIdForFingerprint")]
         public bool UseOrderIdForFingerprint { get; set; }
+
+        /// <summary>
+        /// Set per payment from the gateway's "Authorize saved cards without CVV" field, not from app settings
+        /// </summary>
+        [JsonIgnore]
+        public bool AuthorizeSavedCardsWithoutCvv { get; set; }
     }
 
     public class MerchantDefinedValueSetting

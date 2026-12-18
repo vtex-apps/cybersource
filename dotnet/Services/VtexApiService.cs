@@ -1125,6 +1125,9 @@ namespace Cybersource.Services
                                             break;
                                         case CybersourceConstants.CybersourceDecision.Reject:
                                             paymentData.CreatePaymentResponse.Status = CybersourceConstants.VtexAuthStatus.Denied;
+                                            // A rejected payment must not leave a saved card token behind
+                                            paymentData.CreatePaymentResponse.IsNewTokenization = null;
+                                            paymentData.CreatePaymentResponse.GeneratedCardToken = null;
                                             break;
                                         case CybersourceConstants.CybersourceDecision.Review:
                                             updateStatus = false;
@@ -1340,7 +1343,7 @@ namespace Cybersource.Services
                 new[]
                 {
                     ( "callbackUrl", callbackUrl ),
-                    ( "createPaymentResponse", JsonConvert.SerializeObject(createPaymentResponse) )
+                    ( "createPaymentResponse", LogMasking.Mask(JsonConvert.SerializeObject(createPaymentResponse)) )
                 });
             }
 

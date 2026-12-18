@@ -131,6 +131,15 @@ namespace Cybersource.Data
             public const string CaptureDelay = "Capture Delay";
             public const string CaptureDelayInterval = "Capture Delay Interval";
             public const string DecisionManagerInUse = "Using Decision Manager";
+            public const string AuthorizeSavedCardsWithoutCvv = "Authorize saved cards without CVV";
+        }
+
+        public static class CardToken
+        {
+            public const string TokenValue = "TOKEN_VALUE";
+            public const string InitiatorCustomer = "customer";
+            public const string TokenTypeCustomer = "customer";
+            public const string TokenTypePaymentInstrument = "paymentInstrument";
         }
 
         public static class CaptureSetting

@@ -116,6 +116,18 @@ namespace Cybersource.Models
         /// </summary>
         [JsonProperty("connectorMetadata")]
         public ConnectorMetadata[] ConnectorMetadata { get; set; }
+
+        /// <summary>
+        /// Payment Provider Protocol 2.0.0: true when this payment created a new card token
+        /// </summary>
+        [JsonProperty("isNewTokenization", NullValueHandling = NullValueHandling.Ignore)]
+        public bool? IsNewTokenization { get; set; }
+
+        /// <summary>
+        /// Payment Provider Protocol 2.0.0: the card token VTEX stores in the Card Token Vault
+        /// </summary>
+        [JsonProperty("generatedCardToken", NullValueHandling = NullValueHandling.Ignore)]
+        public VtexGeneratedCardToken GeneratedCardToken { get; set; }
     }
 
     public class ConnectorMetadata

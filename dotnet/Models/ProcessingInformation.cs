@@ -10,5 +10,7 @@ namespace Cybersource.Models
         public string capture { get; set; }
         public string reconciliationId { get; set; }
         public List<string> actionList { get; set; }
+        public List<string> actionTokenTypes { get; set; }
+        public PaymentAuthorizationOptions authorizationOptions { get; set; }
     }
 }

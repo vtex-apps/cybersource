@@ -24,6 +24,9 @@ namespace Cybersource.Models
         [JsonProperty("paymentInformation")]
         public PaymentInformation PaymentInformation { get; set; }
 
+        [JsonProperty("tokenInformation")]
+        public CybersourceTokenInformation TokenInformation { get; set; }
+
         [JsonProperty("pointOfSaleInformation")]
         public PointOfSaleInformation PointOfSaleInformation { get; set; }
 

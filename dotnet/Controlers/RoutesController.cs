@@ -81,7 +81,7 @@
                         "Error: ", ex,
                         new[]
                         {
-                        ("body", bodyAsText)
+                        ("body", LogMasking.Mask(bodyAsText))
                         });
                     }
 
@@ -172,7 +172,7 @@
                     "Payment Error: ", ex,
                     new[]
                     {
-                        ("body", bodyAsText)
+                        ("body", LogMasking.Mask(bodyAsText))
                     });
                 }
             }
@@ -270,7 +270,7 @@
                     "Payment Error: ", ex,
                     new[]
                     {
-                        ("body", bodyAsText)
+                        ("body", LogMasking.Mask(bodyAsText))
                     });
                 }
             }
@@ -353,8 +353,8 @@
                     {
                         ("paymentId", paymentId),
                         ("authenticationTransactionId", authenticationTransactionId),
-                        ("createPaymentResponse", JsonConvert.SerializeObject(createPaymentResponse)),
-                        ("paymentsResponse", JsonConvert.SerializeObject(paymentsResponse))
+                        ("createPaymentResponse", LogMasking.Mask(JsonConvert.SerializeObject(createPaymentResponse))),
+                        ("paymentsResponse", LogMasking.Mask(JsonConvert.SerializeObject(paymentsResponse)))
                     });
                 }
                 else
@@ -958,7 +958,7 @@
                         }
                         catch (Exception ex)
                         {
-                            _context.Vtex.Logger.Error("DecisionManagerNotify", null, "Error serializing request body", ex, new[] { ("body", bodyAsText) });
+                            _context.Vtex.Logger.Error("DecisionManagerNotify", null, "Error serializing request body", ex, new[] { ("body", LogMasking.Mask(bodyAsText)) });
                         }
                     }
                     catch (Exception ex)
@@ -1001,7 +1001,7 @@
                     }
                     catch (Exception ex)
                     {
-                        _context.Vtex.Logger.Error("TestFlattenCustomData", "FlattenCustomData", "Error", ex, new[] { ("body", bodyAsText) });
+                        _context.Vtex.Logger.Error("TestFlattenCustomData", "FlattenCustomData", "Error", ex, new[] { ("body", LogMasking.Mask(bodyAsText)) });
                     }
                 }
             }

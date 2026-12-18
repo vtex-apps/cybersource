@@ -128,6 +128,21 @@ namespace Cybersource.Models
 
         [JsonProperty("merchantSettings")]
         public List<MerchantSetting> MerchantSettings { get; set; }
+
+        /// <summary>
+        /// Payment Provider Protocol 2.0.0: VTEX asks the connector to tokenize the card
+        /// </summary>
+        [JsonProperty("saveCreditCard")]
+        public bool SaveCreditCard { get; set; }
+
+        /// <summary>
+        /// Payment Provider Protocol 2.0.0: the payment uses a saved card token instead of the card number
+        /// </summary>
+        [JsonProperty("useCardToken")]
+        public bool UseCardToken { get; set; }
+
+        [JsonProperty("cardTokenData")]
+        public VtexCardTokenData CardTokenData { get; set; }
     }
 
     public class MerchantSetting

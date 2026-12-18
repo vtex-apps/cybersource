@@ -6,5 +6,7 @@ namespace Cybersource.Models
     public class PaymentInformation
     {
         public Card card { get; set; }
+
+        public PaymentInstrument paymentInstrument { get; set; }
     }
 }
